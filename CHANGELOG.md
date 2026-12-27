@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.14.1
+
+### Fixed
+- Saving or deleting a skill file no longer asks people without an account to sign in.
+- When the platform refuses a request, the reason is shown once and the file is left alone. The reply can never be taken for a skill file.
+
+### Added
+- Tests in a real editor of saving files while signed out, without a plan, with one, and after edits in both places.
+
 ## 1.14.0
 
 ### Changed

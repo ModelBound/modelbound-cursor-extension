@@ -3,7 +3,7 @@
   "displayName": "ModelBound: Checks for Agent Skills and Rules",
   "icon": "logo_modelbound.png",
   "description": "Shows the size of skills, rules and prompts as you type, and marks unsafe commands, leaked keys and endless retries. Free, local and open source. Works in Cursor (now Grok Build), VS Code and Kiro.",
-  "version": "1.14.0",
+  "version": "1.14.1",
   "publisher": "ModelBound",
   "license": "MIT",
   "repository": {

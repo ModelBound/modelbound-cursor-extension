@@ -55,3 +55,14 @@ export function parseSkillMcpPayload(data: unknown, skillId: string): ParsedSkil
     sourcePath: typeof obj.source_path === 'string' ? obj.source_path : null,
   };
 }
+
+/** Throws the reason when a tool result is an error, so its text can never be taken for a skill file. */
+export function throwIfToolRefused(result: unknown): void {
+  const r = result as { isError?: boolean; content?: Array<{ text?: string }>; structuredContent?: Record<string, unknown> } | null;
+  if (!r?.isError) return;
+  const data = r.structuredContent;
+  if (data && (data.runs || data.run || data.stage_results)) return; // a failed pipeline run still carries its report
+  throw new Error(String(data?.message ?? data?.error ?? r.content?.[0]?.text ?? 'ModelBound refused the request.'));
+}
+
+export const isPlanRefusal = (message: string): boolean => /needs a plan|is part of the \w+ plan/i.test(message);
