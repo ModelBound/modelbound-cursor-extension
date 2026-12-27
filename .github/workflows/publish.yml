@@ -4,7 +4,11 @@ on:
   push:
     tags: ['v*']
 jobs:
+  # Nothing is released unless every test passes on every system.
+  test:
+    uses: ./.github/workflows/ci.yml
   publish:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,11 +34,6 @@ jobs:
       - run: npm install
       - run: npm run compile
 
-      - name: Strip external SVG badges from README (VS Marketplace policy)
-        run: |
-          cp README.md README.md.bak
-          grep -v 'modelbound.co/api/badge/skills.svg' README.md.bak > README.md
-
       - name: Publish to VS Marketplace
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
@@ -49,8 +48,3 @@ jobs:
             exit 0
           fi
           npx --yes ovsx publish --no-dependencies -p "$OVSX_PAT"
-
-      - name: Restore README
-        if: always()
-        run: |
-          if [ -f README.md.bak ]; then mv README.md.bak README.md; fi

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.14.0
+
+### Changed
+- The description and guide start with what works without an account. The extension never asked for sign-in on first start, and the guide no longer says it does.
+
+### Fixed
+- Files with Windows line endings are read correctly.
+
+### Added
+- The sample files shared by every ModelBound tool, tested on macOS, Windows and Linux before each release.
+
 ## 1.12.0 — 2026-10-13
 
 ### Added

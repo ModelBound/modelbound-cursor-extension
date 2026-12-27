@@ -1,47 +1,10 @@
-# ModelBound — Cursor Rules Sync, AI Skills Manager & MCP Prompt Server
+# ModelBound: checks for agent skills and rules
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![ModelBound Skill Checks](https://modelbound.co/api/badge/skills.svg?repo=ModelBound/modelbound-cursor-extension)](https://modelbound.co/connect/github-actions?repo=ModelBound/modelbound-cursor-extension)
 
-**The system prompt version control layer for your IDE.** Keep your Cursor rules, Claude Code skills, `.cursorrules`, and AI knowledge bases in sync between your workspace and [ModelBound.co](https://modelbound.co) — automatically. The ModelBound MCP server gives Cursor, Claude Code, Copilot, and any MCP client live access to your shared prompts, eval results, and token-health insights.
+See how much of the model's context your skills and rules use, and what in them is unsafe, while you write. Free and open source. Works in Cursor (now called Grok Build), VS Code and Kiro.
 
-Open source. Local-first. Zero source code leaves your machine.
-
-### Instant instruction profile — no account needed
-
-Open a `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, Cursor rule, or Copilot instruction file. The status bar shows its estimated token footprint and updates as you type, including unsaved changes. Click it for safety findings and jump to the relevant line. This runs locally with no AI calls. It estimates instruction size, not actual runtime tokens or cost. Sign in only when you want cloud sync and real-run insights.
-
----
-
-## Why ModelBound?
-
-If you've ever dealt with:
-- `.cursorrules` files drifting out of sync across repos
-- Manually copying system prompts between Cursor, Claude, and Copilot
-- No version history for your AI rules and context
-- Wanting an MCP prompt server that actually works with your IDE
-- No CI/CD pipeline for testing and validating prompt changes
-- Rebuilding your entire prompt library when switching AI tools
-
-This extension solves all of it.
-
----
-
-## One Library, Every AI Tool
-
-Your prompts, rules, and skills shouldn't be locked into a single IDE or agent. ModelBound acts as the shared layer underneath — write a skill once, and it's available everywhere you work:
-
-- Switch from Cursor to Claude Code mid-project? Your context follows you.
-- Try a new AI tool next month? Your entire prompt library is already there.
-- Run Copilot at work and Cursor at home? Same skills, same quality, no re-work.
-
-Stop rebuilding context from scratch every time you change tools. ModelBound makes your investment in prompt engineering portable — so you get full value from every AI subscription you're paying for, regardless of which editor or agent you're using today.
-
----
-
-## Getting Started
-
-### 1. Install
+## Install
 
 ```bash
 # Cursor
@@ -50,58 +13,26 @@ cursor --install-extension ModelBound.modelbound-cursor-extension
 code --install-extension ModelBound.modelbound-cursor-extension
 ```
 
-Or search **"ModelBound"** in the Cursor/VS Code Extensions panel, or download the `.vsix` from [GitHub Releases](https://github.com/ModelBound/modelbound-cursor-extension/releases).
+Or search for **ModelBound** in the Extensions panel, or download the `.vsix` from [GitHub Releases](https://github.com/ModelBound/modelbound-cursor-extension/releases).
 
-### 2. Sign In
+## Works with no account
 
-On first activation, you'll be prompted to authenticate. Two options:
+Open a `SKILL.md`, `CLAUDE.md`, `AGENTS.md`, Cursor rule or Copilot instruction file.
 
-- **Sign In with Browser (recommended):** Opens your browser for a one-click OAuth sign-in. No tokens to copy — the extension handles everything automatically via the Device Authorization Grant flow.
-- **Paste API Key:** For users who prefer manual setup or CI environments. Grab your key from [modelbound.co/settings](https://modelbound.co/settings) and paste it when prompted.
+- **Size.** The status bar shows its estimated tokens and updates as you type.
+- **Problems.** Unsafe commands, leaked keys, hidden instructions and endless retries are marked on the line and listed in the Problems panel.
 
-You can also sign in later via `Cmd+Shift+P` → **"ModelBound: Sign In with Browser"**.
+Both run on your computer. Nothing is uploaded, and the extension doesn't ask you to sign in.
 
-### 3. Start Editing
+## With the ModelBound platform
 
-That's it. Save any file in a watched context directory and it syncs to ModelBound cloud automatically. Pull skills from your team's shared library with `Cmd+Shift+P` → **"ModelBound: Pull Skill/Context to Local Workspace"**.
+Cloud sync, tests and version history use the hosted [ModelBound platform](https://modelbound.co/platform), a separate paid product. Run **ModelBound: Sign In with Browser** from the Command Palette to connect. After that:
 
----
+- saving a skill or rule file syncs it to your library (turn off with `modelbound.autoSync`)
+- **ModelBound: Pull Skill/Context to Local Workspace** brings your team's skills in
+- you can run a skill's tests, compare versions and restore an earlier one
 
-## Features
-
-* **One-Click OAuth Sign-In:** Browser-based authentication — no manual token management. The extension opens your browser, you approve, and you're connected.
-* **Cursor Rules Sync:** Edit `.cursor/rules/` files natively. On save, changes push to ModelBound cloud and stay versioned.
-* **`.cursorrules` Manager:** Pull shared rules from your team's ModelBound workspace directly into your local Cursor config.
-* **Claude Code Skills Sync:** Same bi-directional sync for `.claude/` — your Claude skills stay current across machines.
-* **System Prompt Version Control:** Every edit is tracked. Roll back, branch, or share prompts across your team from the ModelBound dashboard.
-* **Skill Development Pipeline:** Run test, optimize, and production stages against your skills directly from the IDE. Visual status panel shows pass/fail results in real time.
-* **MCP Prompt Server:** The [ModelBound MCP server](https://modelbound.co) exposes 40+ tools to any MCP-compatible agent. This extension handles the local filesystem bridge — writing files and syncing edits back to the cloud.
-* **IDE-Aware File Placement:** Automatically writes pulled skills to the correct native location for your IDE — `.kiro/skills/`, `.cursor/rules/`, `.claude/`, and `.modelbound/`.
-* **Git-Aware Sync:** Detects your repo URL and branch, associating synced skills with the correct project context server-side.
-* **Local Isolation:** Only context directories are watched. No application source code, credentials, or telemetry ever leave your machine.
-
----
-
-## How It Works
-
-```
-+--------------------+               +---------------------------+               +---------------------+
-|  ModelBound Cloud  | <===========> |  This Extension (Local)   | <===========> |    IDE / Agent      |
-|  (Context Hub)     |   Secure API  |  File Watcher + Sync      |   Filesystem  | (Cursor, Kiro, etc) |
-+--------------------+               +---------------------------+               +---------------------+
-                                                |
-                                                v
-                                     Watches & syncs these directories:
-                                     • .modelbound/**/*.{md,json}
-                                     • .kiro/skills/**/*.md
-                                     • .cursor/rules/**/*.md
-                                     • .claude/**/*.md
-                                     • .agents/skills/**/SKILL.md
-```
-
-**The ModelBound MCP server** runs remotely and handles agent-facing tools (fetching skills, searching context, running evals). Since it can't see your local filesystem, this extension acts as the local bridge — writing files to the right places and syncing edits back.
-
----
+Only skill and rule folders are synced, never your source code.
 
 ## Supported IDEs & Tools
 
