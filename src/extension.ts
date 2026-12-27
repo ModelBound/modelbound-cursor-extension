@@ -16,7 +16,7 @@ import { callHostedTool } from './mcp-hosted';
 import { openVersionsWebview } from './versionsWebview';
 import { reportOutcome, showReliability, type Verdict } from './outcomes';
 import { decideSyncAction, normalizeSkillContent, shouldTreatConflictAsSynced, skillContentMatches } from './sync-state';
-import { isModelBoundErrorContent, parseSkillMcpPayload, type ParsedSkillPayload } from './skillMcpParse';
+import { isModelBoundErrorContent, parseSkillMcpPayload, type ParsedSkillPayload, isPlanRefusal, throwIfToolRefused } from './skillMcpParse';
 
 const WATCH_GLOBS = [
   '.modelbound/**/*.md',
@@ -880,6 +880,7 @@ async function callMcpTool(
   // Prefer structuredContent if present, otherwise try to JSON-parse the first text block.
   const result = parsed?.result ?? null;
   if (!result) return null;
+  throwIfToolRefused(result);
   if (result.structuredContent) {
     throwIfMcpErrorPayload(name, result.structuredContent);
     return result.structuredContent;
@@ -1333,6 +1334,18 @@ export async function activate(context: vscode.ExtensionContext) {
     }
   };
 
+  // Without a plan, say so once and leave the file alone. Automatic sync stays off until the window reloads.
+  let planRefused = false;
+  const showPlanRefusal = (message: string): boolean => {
+    if (!isPlanRefusal(message)) return false;
+    if (planRefused) return true;
+    planRefused = true;
+    void vscode.window.showWarningMessage(`Not synced. ${message} Your file is unchanged.`, 'See plans').then((pick) => {
+      if (pick) vscode.env.openExternal(vscode.Uri.parse('https://modelbound.co/platform'));
+    });
+    return true;
+  };
+
   const readSkillFile = (filePath: string): string => fs.readFileSync(filePath, 'utf8');
 
   const syncFileNow = async (uri: vscode.Uri, manual = false) => {
@@ -1343,6 +1356,10 @@ export async function activate(context: vscode.ExtensionContext) {
       if (manual) {
         vscode.window.showWarningMessage(`ModelBound: ${relativePath} is not in a watched context directory.`);
       }
+      return;
+    }
+    if (!manual && (planRefused || !(await resolveActiveApiKey()))) {
+      log(`Skipped auto-sync for ${relativePath}: ${planRefused ? 'the account has no plan' : 'not signed in'}`);
       return;
     }
     const activeApiKey = await requireApiKeyForSync(`sync ${relativePath}`);
@@ -1470,6 +1487,7 @@ export async function activate(context: vscode.ExtensionContext) {
       const msg = err instanceof Error ? err.message : String(err);
       log(`Sync failed for ${skillId}: ${msg}`);
       if (await handleProtectedSyncRejection(msg, uri, skillId, activeApiKey)) return;
+      if (showPlanRefusal(msg)) return;
       if (await handleAuthFailure(`sync ${relativePath}`, msg)) return;
       vscode.window.showErrorMessage(`ModelBound sync failed for ${skillId}: ${msg}`);
     } finally {
@@ -1518,6 +1536,7 @@ export async function activate(context: vscode.ExtensionContext) {
       log(`Skipped delete sync for ${relativePath}: modelbound.autoSync is off.`);
       return;
     }
+    if (planRefused || !(await resolveActiveApiKey())) return;
     const activeApiKey = await requireApiKeyForSync(`delete ${relativePath}`);
     if (!activeApiKey) return;
     const skillId = skillIdFromPath(workspaceRoot, filePath);
@@ -1536,6 +1555,7 @@ export async function activate(context: vscode.ExtensionContext) {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       log(`Delete failed for ${skillId}: ${msg}`);
+      if (showPlanRefusal(msg)) return;
       vscode.window.showErrorMessage(`ModelBound delete failed for ${skillId}: ${msg}`);
     }
   };

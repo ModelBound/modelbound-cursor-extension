@@ -11,7 +11,7 @@ import * as crypto from 'crypto';
 import * as vscode from 'vscode';
 
 const AUTH_CHECK_URL =
-  'https://qwqfoyhnhszqqplsavxk.supabase.co/functions/v1/extension-auth-check';
+  process.env.MODELBOUND_AUTH_CHECK_URL || 'https://qwqfoyhnhszqqplsavxk.supabase.co/functions/v1/extension-auth-check';
 const AUTH_CACHE_KEY = 'modelbound.authCheckCache.v1';
 // Device tokens last ~7 days — cache successful checks for 6 days.
 const AUTH_CACHE_TTL_MS = 6 * 24 * 60 * 60 * 1000;
